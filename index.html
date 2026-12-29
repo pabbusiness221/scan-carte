@@ -94,13 +94,13 @@ let file=ls.get('csu_file',[]),envoi=false,pause=0,rates=[];
 const etatFile=t=>{const n=file.length;$('file').textContent=t||(n?n+' carte'+(n>1?'s':'')+' en cours d\'envoi…':'')};
 const rate=t=>{if(t)rates.push(t);$('rate').hidden=!rates.length;$('rate').textContent=rates.join('\n')+'\nToucher pour effacer.'};
 $('rate').onclick=()=>{rates=[];rate()};
-const envoyer=async()=>{if(envoi)etatFile();if(envoi||!file.length)return;envoi=true;clearTimeout(pause);let attendre=0,panne=0;
+const envoyer=async()=>{if(envoi)etatFile();if(envoi||!file.length)return;envoi=true;clearTimeout(pause);let attendre=0,panne=0,motif='';
   while(file.length&&!attendre){const lot=file.slice(0,20);etatFile();let r=null;try{r=await srv({f:'lot',cartes:lot.map(x=>({code:x.code,ajouts:x.ajouts}))})}catch{}
     if(!r?.retour){attendre=1;etatFile((navigator.onLine===false?'Hors connexion : ':'Connexion lente : ')+file.length+' en attente, envoi automatique.');break}
-    let bien='';for(const x of lot){const y=r.retour[x.code];if(!y||y.attendre){attendre=1;if(y?.panne)panne=1;continue}
+    let bien='';for(const x of lot){const y=r.retour[x.code];if(!y||y.attendre){attendre=1;motif=y?.erreur||'';if(y?.panne)panne=1;continue}
       file=file.filter(z=>z.id!==x.id);if(y.ok){bien=(y.nom||x.code)+(y.nouveau?' : enregistré':' : déjà là, mis à jour');if(y.etat&&!/^acti/i.test(y.etat))rate((y.nom||x.code)+' : statut « '+y.etat+' »')}else{beep(false);rate((x.nom||x.code)+' : non enregistré. '+y.erreur)}}
-    ls.set('csu_file',file);etatFile(attendre?(panne?'Service SEN-CSU en panne : ':'')+file.length+' en attente, envoi automatique.':(bien?'✓ '+bien:'')+(file.length?' ('+file.length+' en cours)':''))}
-  envoi=false;if(attendre)pause=setTimeout(envoyer,panne?60000:5000)};
+    ls.set('csu_file',file);etatFile(attendre?(panne?'Service SEN-CSU en panne : ':motif&&motif+' ')+file.length+' en attente, envoi automatique.':(bien?'✓ '+bien:'')+(file.length?' ('+file.length+' en cours)':''))}
+  envoi=false;if(attendre)pause=setTimeout(envoyer,panne?20000:5000)};
 addEventListener('online',envoyer);
 addEventListener('beforeunload',e=>{if(file.length)e.preventDefault()});
 
