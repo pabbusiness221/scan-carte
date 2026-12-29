@@ -57,7 +57,7 @@ input{font:18px system-ui,sans-serif;min-height:52px;width:100%;padding:10px 12p
 <button id="scan" class="main" type="button" hidden>Scanner</button>
 <button id="ecrire" type="button" hidden>Écrire le code à la main</button>
 <form id="manuel" autocomplete="off" novalidate hidden>
-<label>Code d'immatriculation<input id="code" type="text" maxlength="200" placeholder="C0000M0000" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-describedby="aide"><small id="aide">Copiez le code écrit sur la carte, lettres et chiffres.</small></label>
+<label>Code d'immatriculation<input id="code" type="text" maxlength="200" placeholder="C0000X" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-describedby="aide"><small id="aide">Copiez le code écrit sur la carte, lettres et chiffres.</small></label>
 <div class="b"><button id="retour" type="button">Retour</button><button id="cherche" class="main" type="submit">Chercher</button></div>
 </form>
 <form id="fiche" autocomplete="off" hidden>
@@ -94,13 +94,13 @@ let file=ls.get('csu_file',[]),envoi=false,pause=0,rates=[];
 const etatFile=t=>{const n=file.length;$('file').textContent=t||(n?n+' carte'+(n>1?'s':'')+' en cours d\'envoi…':'')};
 const rate=t=>{if(t)rates.push(t);$('rate').hidden=!rates.length;$('rate').textContent=rates.join('\n')+'\nToucher pour effacer.'};
 $('rate').onclick=()=>{rates=[];rate()};
-const envoyer=async()=>{if(envoi)etatFile();if(envoi||!file.length)return;envoi=true;clearTimeout(pause);let attendre=0;
+const envoyer=async()=>{if(envoi)etatFile();if(envoi||!file.length)return;envoi=true;clearTimeout(pause);let attendre=0,panne=0;
   while(file.length&&!attendre){const lot=file.slice(0,20);etatFile();let r=null;try{r=await srv({f:'lot',cartes:lot.map(x=>({code:x.code,ajouts:x.ajouts}))})}catch{}
     if(!r?.retour){attendre=1;etatFile((navigator.onLine===false?'Hors connexion : ':'Connexion lente : ')+file.length+' en attente, envoi automatique.');break}
-    let bien='';for(const x of lot){const y=r.retour[x.code];if(!y||y.attendre){attendre=1;continue}
+    let bien='';for(const x of lot){const y=r.retour[x.code];if(!y||y.attendre){attendre=1;if(y?.panne)panne=1;continue}
       file=file.filter(z=>z.id!==x.id);if(y.ok){bien=(y.nom||x.code)+(y.nouveau?' : enregistré':' : déjà là, mis à jour');if(y.etat&&!/^acti/i.test(y.etat))rate((y.nom||x.code)+' : statut « '+y.etat+' »')}else{beep(false);rate((x.nom||x.code)+' : non enregistré. '+y.erreur)}}
-    ls.set('csu_file',file);etatFile(attendre?file.length+' en attente, envoi automatique.':(bien?'✓ '+bien:'')+(file.length?' ('+file.length+' en cours)':''))}
-  envoi=false;if(attendre)pause=setTimeout(envoyer,5000)};
+    ls.set('csu_file',file);etatFile(attendre?(panne?'Service SEN-CSU en panne : ':'')+file.length+' en attente, envoi automatique.':(bien?'✓ '+bien:'')+(file.length?' ('+file.length+' en cours)':''))}
+  envoi=false;if(attendre)pause=setTimeout(envoyer,panne?60000:5000)};
 addEventListener('online',envoyer);
 addEventListener('beforeunload',e=>{if(file.length)e.preventDefault()});
 
@@ -157,14 +157,16 @@ const remplir=(c,r)=>{
   say(ok?(aLaMain?'Vérifiez que le nom est celui de la carte, puis enregistrez.':'Vérifiez, puis enregistrez.'):'Attention, carte au statut « '+r.etat+' ».',!ok)};
 /* Code écrit à la main : la fiche ne s'ouvre que si la SEN-CSU connaît le code, pour vérifier le nom avant d'enregistrer */
 const saisie=(t,code='')=>{prise++;eteindre();guide('');aLaMain=true;carte='';$('fiche').hidden=$('scan').hidden=$('ecrire').hidden=true;$('manuel').hidden=false;$('cherche').disabled=false;$('code').value=code;say(t||'Écrivez le code de la carte.');scrollTo(0,0);$('code').focus()};
+/* Code = lettre, 4 chiffres, lettre, parfois encore 4 chiffres : un O ou un I tapé à la place d'un chiffre est corrigé */
+const corrige=c=>{if(c.length!==6&&c.length!==10)return c;const x=[...c].map((k,i)=>i===0||i===5?({0:'O',1:'I'}[k]||k):({O:'0',I:'1',L:'1'}[k]||k)).join('');return/^[A-Z]\d{4}[A-Z](\d{4})?$/.test(x)?x:c};
 $('ecrire').onclick=()=>saisie();
 $('retour').onclick=()=>filmer();
-$('manuel').onsubmit=async e=>{e.preventDefault();if($('cherche').disabled)return;const v=$('code').value,c=codeDe(v)||v.replace(/[\s._\/-]/g,'').toUpperCase();
+$('manuel').onsubmit=async e=>{e.preventDefault();if($('cherche').disabled)return;const v=$('code').value,c=codeDe(v)||corrige(v.replace(/[\s._\/-]/g,'').toUpperCase());
   if(!/^[A-Z0-9]{6,20}$/.test(c)){say(c?'Code incomplet. Écrivez toutes les lettres et tous les chiffres.':'Écrivez le code de la carte.',true);return $('code').focus()}
   const moi=++prise;$('code').value=c;$('cherche').disabled=true;say('Recherche de la carte…');
   let r;try{r=await srv({f:'lire',code:c})}catch{r={erreur:NET,attendre:true}}
   if(moi!==prise)return;$('cherche').disabled=false;
-  if(r.erreur){beep(false);say(r.attendre?r.erreur:'Code introuvable. Vérifiez chaque caractère : 0 et O, 1 et I se ressemblent.',true);return $('code').focus()}
+  if(r.erreur){beep(false);say(r.panne?r.erreur+' Le code ne peut pas être vérifié pour le moment.':r.attendre?r.erreur:'Code introuvable. Vérifiez chaque caractère : 0 et O, 1 et I se ressemblent.',true);return $('code').focus()}
   beep(true);$('code').blur();carte=c;$('manuel').hidden=true;$('plus').open=false;$('fiche').hidden=false;remplir(c,r);scrollTo(0,0)};
 $('fiche').onsubmit=e=>{e.preventDefault();if(!carte)return;const n=$('nom').textContent,ajouts=Object.fromEntries([...$('vides').querySelectorAll('input')].map(i=>[i.name,i.value.trim()]).filter(x=>x[1]));
   for(const k of LISTES)if(ajouts[k])ls.set('l_'+k,[ajouts[k],...ls.get('l_'+k,[]).filter(x=>x!==ajouts[k])].slice(0,8));
