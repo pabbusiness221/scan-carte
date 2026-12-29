@@ -154,6 +154,7 @@ $('annule').onclick=()=>filmer();
 $('scan').onclick=()=>filmer();
 document.addEventListener('visibilitychange',()=>{if(document.hidden){const v=!$('cam').hidden;eteindre();if(v)attente('Appuyez pour reprendre le scan.')}else envoyer()});
 if(!('BarcodeDetector'in window))lib().catch(()=>{});
+addEventListener('hashchange',()=>location.reload());
 if(CLE){ls.set('csu_cle',CLE);if(!location.hash)history.replaceState(null,'','#'+CLE);
   if(ls.get('csu_cam'))filmer();else{say('Présentez le QR au verso de la carte.');$('scan').hidden=false;guide('question');$('guide').firstChild.textContent='Touchez Scanner, puis « Autoriser »'}
   etatFile();envoyer()}else say('Lien incomplet. Demandez le lien complet à votre responsable.',true);
