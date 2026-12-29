@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#00463c">
+<meta name="apple-mobile-web-app-title" content="Scan carte">
+<link rel="apple-touch-icon" href="icone.png">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22%3E%3Crect width=%2296%22 height=%2296%22 rx=%2222%22 fill=%22%2300352d%22/%3E%3Crect x=%2214%22 y=%2220%22 width=%2260%22 height=%2244%22 rx=%227%22 fill=%22%23e6f5c8%22/%3E%3Cpath d=%22M23 30h13v13H23zM43 32h22M43 41h12M23 54h20%22 fill=%22none%22 stroke=%22%2300352d%22 stroke-width=%224.5%22/%3E%3Cpath d=%22M71 71l11 11%22 stroke=%22%2300352d%22 stroke-width=%2218%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2261%22 cy=%2261%22 r=%2214%22 fill=%22%23fff%22 stroke=%22%2300352d%22 stroke-width=%2215%22/%3E%3Cpath d=%22M71 71l11 11%22 stroke=%22%23ff6f59%22 stroke-width=%228%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2261%22 cy=%2261%22 r=%2214%22 fill=%22%23fff%22 stroke=%22%23ff6f59%22 stroke-width=%226%22/%3E%3C/svg%3E">
+<title>Scan carte SEN-CSU</title>
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#00463c;color:#fff;font:18px/1.45 system-ui,sans-serif;overscroll-behavior-y:none}
+main{min-height:100%;max-width:560px;margin:auto;padding:16px;display:grid;gap:16px;align-content:start}
+#cam{position:relative;border-radius:16px;overflow:hidden;background:#04332b;height:min(68vh,560px)}
+video{width:100%;height:100%;object-fit:cover;display:block}
+#mire{position:absolute;inset:0;margin:auto;width:62%;aspect-ratio:1;border:4px solid #ff6f59;border-radius:18px;box-shadow:0 0 0 999px #0006}
+#stat{margin:0;font-size:20px;font-weight:600;min-height:58px}
+#stat.bad{color:#ffc6bb}
+button{font:600 21px/1.2 system-ui,sans-serif;min-height:66px;border-radius:10px;border:2px solid #e6f5c8;background:none;color:#e6f5c8;padding:12px 18px;width:100%}
+.main{background:#e6f5c8;color:#00352d}
+button:disabled{opacity:.55}
+:focus-visible{outline:3px solid #ff6f59;outline-offset:2px}
+#fiche{background:#fff;color:#10201c;border-radius:16px;padding:18px 16px;display:grid;gap:14px}
+h1{font-size:27px;line-height:1.15;margin:0}
+dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 14px;font-size:16px}
+dt{color:#4d615b}dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+label{display:grid;gap:5px;font-size:16px;font-weight:600}
+input{font:18px system-ui,sans-serif;min-height:52px;width:100%;padding:10px 12px;border:2px solid #7d938c;border-radius:10px;background:#fff;color:#10201c}
+.b{position:sticky;bottom:0;padding:10px 0;background:#fff;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px}
+.b button{border-color:#00463c;color:#00463c}.b .main{background:#00463c;color:#fff}
+#file{margin:0;font-size:16px;color:#d3e4dc;min-height:24px}#rate{margin:0;padding:12px 14px;border-radius:10px;background:#ffe9e4;color:#7d1d0d;font-size:16px;font-weight:600;white-space:pre-line}
+.g{display:grid;gap:12px}summary{font-size:16px;font-weight:600;padding:12px 0;cursor:pointer}
+.ex{background:#fff;color:#10201c;border-radius:14px;padding:14px;display:grid;gap:8px;font-size:16px}
+.ex small{color:#4d615b;font-size:14px}.ex span{border-radius:10px;padding:11px 12px;background:#eef2f0;color:#5b6d67}
+.ex .ici{background:#dcefc0;color:#00352d;font-weight:700;border:3px solid #ff6f59;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.ex b{background:#c23a24;color:#fff;border-radius:8px;padding:4px 9px;font-size:14px;white-space:nowrap;flex:none}
+#guide{display:grid;gap:12px;font-size:17px}#guide h2{margin:0;font-size:23px;line-height:1.2}#guide p{margin:0;color:#d3e4dc}#guide ol{margin:0;padding-left:26px;display:grid;gap:9px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1 id="titre" style="display:flex;gap:12px;align-items:center;font-size:23px"><svg width="44" height="44" style="flex:none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" rx="22" fill="#00352d"/><rect x="14" y="20" width="60" height="44" rx="7" fill="#e6f5c8"/><path d="M23 30h13v13H23zM43 32h22M43 41h12M23 54h20" fill="none" stroke="#00352d" stroke-width="4.5"/><path d="M71 71l11 11" stroke="#00352d" stroke-width="18" stroke-linecap="round"/><circle cx="61" cy="61" r="14" fill="#fff" stroke="#00352d" stroke-width="15"/><path d="M71 71l11 11" stroke="#ff6f59" stroke-width="8" stroke-linecap="round"/><circle cx="61" cy="61" r="14" fill="#fff" stroke="#ff6f59" stroke-width="6"/></svg>Scan carte SEN-CSU</h1>
+<div id="cam" hidden><video id="video" playsinline muted></video><div id="mire"></div></div>
+<p id="stat" role="status">Ouverture de la caméra…</p>
+<section id="guide" aria-live="polite" hidden></section>
+<p id="file" role="status"></p>
+<p id="rate" role="alert" hidden></p>
+<button id="scan" class="main" type="button" hidden>Scanner</button>
+<form id="fiche" autocomplete="off" hidden>
+<h1 id="nom"></h1><dl id="infos"></dl>
+<details id="plus" hidden><summary>Compléter (facultatif)</summary><div id="vides" class="g"></div></details>
+<div class="b"><button id="annule" type="button">Annuler</button><button id="save" class="main" type="submit">Enregistrer</button></div>
+</form>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i);
+/* L'adresse de la feuille n'est pas dans cette page : elle est dans le lien de l'équipe, après le # */
+const CLE=(/^#([\w-]{40,150})$/.exec(location.hash)||[])[1]||(()=>{try{return JSON.parse(localStorage.getItem('csu_cle'))||''}catch{return''}})();
+const API='https://script.google.com/macros/s/'+CLE+'/exec';
+const srv=async d=>(await fetch(API,{method:'POST',body:JSON.stringify(d)})).json();
+let libP;const lib=()=>libP??=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='jsQR.js';s.onload=()=>ok(window.jsQR);s.onerror=()=>{libP=null;ko({code:'lib'})};document.head.append(s)});
+const toCanvas=(src,w,h,max,crop=[0,0,1,1])=>{const sw=w*crop[2],sh=h*crop[3],s=Math.min(max/Math.max(sw,sh),2),c=document.createElement('canvas');c.width=Math.round(sw*s);c.height=Math.round(sh*s);c.getContext('2d',{willReadFrequently:true}).drawImage(src,w*crop[0],h*crop[1],sw,sh,0,0,c.width,c.height);return c};
+let det,tour=0;const litQR=async v=>{
+  if(det===undefined)try{const f=await window.BarcodeDetector?.getSupportedFormats();det=f?.includes('qr_code')?new BarcodeDetector({formats:['qr_code']}):null}catch{det=null}
+  if(det)try{const x=await det.detect(v);return x[0]?.rawValue||''}catch{}
+  const J=await lib(),w=v.videoWidth,h=v.videoHeight,m=Math.min(w,h),z=[[1,640],[.7,560],[1,900]][tour++%3],k=m*z[0],c=toCanvas(v,w,h,z[1],[(w-k)/2/w,(h-k)/2/h,k/w,k/h]);
+  return J(c.getContext('2d').getImageData(0,0,c.width,c.height).data,c.width,c.height,{inversionAttempts:'dontInvert'})?.data||''};
+let ac;const beep=ok=>{navigator.vibrate?.(ok?60:[60,60,60]);try{ac??=new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=ok?1040:330;g.gain.value=.08;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.12)}catch{}};
+const mk=(t,p,...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
+const say=(t,bad)=>{$('stat').textContent=t;$('stat').classList.toggle('bad',!!bad)};
+const codeDe=t=>{try{const u=new URL(String(t).trim());if(!/(^|\.)sencsu\.sn$/i.test(u.hostname))return'';const c=(u.searchParams.get('code')||'').trim().toUpperCase();return/^[A-Z0-9]{6,20}$/.test(c)?c:''}catch{return''}};
+const NET='Pas de connexion. Vérifiez internet et réessayez.';
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const LISTES=['commune','assureur','groupe','regime','typeCotisation','typeAdhesion'];
+let stream=null,actif=false,carte='',refuse='',faite='',vue=0,dodo;
+
+/* File d'envoi : gardée sur le téléphone jusqu'à la confirmation de la feuille */
+let file=ls.get('csu_file',[]),envoi=false,pause=0,rates=[];
+const etatFile=t=>{const n=file.length;$('file').textContent=t||(n?n+' carte'+(n>1?'s':'')+' en cours d\'envoi…':'')};
+const rate=t=>{if(t)rates.push(t);$('rate').hidden=!rates.length;$('rate').textContent=rates.join('\n')+'\nToucher pour effacer.'};
+$('rate').onclick=()=>{rates=[];rate()};
+const envoyer=async()=>{if(envoi)etatFile();if(envoi||!file.length)return;envoi=true;clearTimeout(pause);let attendre=0;
+  while(file.length&&!attendre){const lot=file.slice(0,20);etatFile();let r=null;try{r=await srv({f:'lot',cartes:lot.map(x=>({code:x.code,ajouts:x.ajouts}))})}catch{}
+    if(!r?.retour){attendre=1;etatFile((navigator.onLine===false?'Hors connexion : ':'Connexion lente : ')+file.length+' en attente, envoi automatique.');break}
+    let bien='';for(const x of lot){const y=r.retour[x.code];if(!y||y.attendre){attendre=1;continue}
+      file=file.filter(z=>z.id!==x.id);if(y.ok){bien=(y.nom||x.code)+(y.nouveau?' : enregistré':' : déjà là, mis à jour');if(y.etat&&!/^acti/i.test(y.etat))rate((y.nom||x.code)+' : statut « '+y.etat+' »')}else{beep(false);rate((x.nom||x.code)+' : non enregistré. '+y.erreur)}}
+    ls.set('csu_file',file);etatFile(attendre?file.length+' en attente, envoi automatique.':(bien?'✓ '+bien:'')+(file.length?' ('+file.length+' en cours)':''))}
+  envoi=false;if(attendre)pause=setTimeout(envoyer,5000)};
+addEventListener('online',envoyer);
+addEventListener('beforeunload',e=>{if(file.length)e.preventDefault()});
+
+/* Caméra : elle reste prête entre deux cartes, et s'arrête après une minute sans scan */
+const eteindre=()=>{clearTimeout(dodo);stream?.getTracks().forEach(t=>t.stop());stream=null;actif=false;$('cam').hidden=true};
+const attente=(t,bad)=>{actif=false;say(t,bad);$('scan').hidden=false};
+/* Guide de la caméra : montre où toucher, selon le téléphone et la situation */
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1),ANDROID=/Android/.test(navigator.userAgent);
+const NAV=/CriOS/.test(navigator.userAgent)?'Chrome':'Safari',OUI=IOS?'Autoriser':ANDROID?'Autoriser pendant la visite du site':'Autoriser à chaque visite';
+const etapes=(h,l,p)=>[mk('h2',{textContent:h}),mk('ol',{},...l.map(x=>mk('li',{textContent:x}))),...(p?[mk('p',{textContent:p})]:[])];
+const GUIDES={
+  question:()=>[mk('h2',{textContent:'Touchez « Autoriser »'}),
+    mk('div',{className:'ex'},mk('small',{textContent:'Exemple de la question posée par votre téléphone'}),mk('span',{className:'ici'},OUI,mk('b',{textContent:'Touchez ici'})),...(IOS?[]:[mk('span',{textContent:'Autoriser cette fois-ci'})]),mk('span',{textContent:IOS?'Ne pas autoriser':'Ne jamais autoriser'})),
+    ...(ANDROID?[mk('p',{textContent:'Si une deuxième question parle de Chrome, touchez « Lorsque vous utilisez l\'application ».'})]:[]),
+    mk('p',{textContent:'La caméra sert seulement à lire le QR. Aucune photo n\'est gardée.'})],
+  bloquee:()=>IOS?etapes('La caméra est bloquée. Pour l\'autoriser :',['Ouvrez Réglages sur votre iPhone.','Touchez Apps, puis '+NAV+'. Sur un ancien iPhone, descendez et touchez '+NAV+'.',NAV==='Safari'?'Touchez Appareil photo, puis Autoriser.':'Activez Appareil photo.','Revenez ici et touchez Scanner.'],'Vous pouvez aussi fermer cette page, rouvrir le lien, puis toucher « Autoriser ».')
+    :ANDROID?etapes('La caméra est bloquée. Pour l\'autoriser :',['Touchez les trois points ⋮ en haut à droite, puis Paramètres.','Touchez Paramètres des sites, puis Caméra.','Sous « Bloqué », touchez '+location.hostname+', puis Autoriser.','Revenez ici et touchez Scanner.'],'Toujours bloquée ? Ouvrez les Paramètres du téléphone, puis Applications, Chrome, Autorisations, Appareil photo, et choisissez Autoriser.')
+    :etapes('La caméra est bloquée. Pour l\'autoriser :',['Cliquez sur l\'icône à gauche de l\'adresse, en haut.','Activez Caméra.','Revenez ici et cliquez sur Scanner.']),
+  telephone:()=>etapes('Votre téléphone bloque la caméra pour le navigateur',IOS?['Ouvrez Réglages sur votre iPhone.','Touchez Apps, puis '+NAV+'. Sur un ancien iPhone, descendez et touchez '+NAV+'.','Activez Appareil photo.','Revenez ici et touchez Scanner.']:['Ouvrez les Paramètres du téléphone.','Touchez Applications, puis Chrome.','Touchez Autorisations, puis Appareil photo.','Choisissez « Autoriser seulement si l\'appli est en cours d\'utilisation ».','Revenez ici et touchez Scanner.']),
+  navigateur:()=>etapes(IOS?'Ouvrez ce lien dans Safari':'Ouvrez ce lien dans Chrome',['Retournez au message qui contient le lien.','Restez appuyé sur le lien, puis touchez Copier.',IOS?'Ouvrez Safari et collez le lien en haut.':'Ouvrez Chrome et collez le lien en haut.'],(IOS?'Déjà dans Safari ? Fermez cette page, rouvrez le lien et touchez Scanner. ':'')+'La caméra ne marche pas quand le lien s\'ouvre à l\'intérieur d\'une autre application.')
+};
+const guide=m=>{$('guide').hidden=!m;$('guide').replaceChildren(...(m?GUIDES[m]():[]))};
+let perm;const droit=async()=>{try{perm=await navigator.permissions.query({name:'camera'});perm.onchange=()=>{if(perm.state==='granted'&&!stream&&!$('guide').hidden&&!$('scan').hidden)filmer()};return perm.state}catch{return ls.get('csu_cam')?'granted':'prompt'}};
+const refus=async e=>{const n=e?.name;
+  if(!navigator.mediaDevices?.getUserMedia||top!==self)return['La caméra ne peut pas s\'ouvrir ici.','navigateur'];
+  if(n==='NotFoundError'||n==='OverconstrainedError')return['Aucune caméra trouvée sur cet appareil.',''];
+  if(n==='NotReadableError'||n==='AbortError')return['Une autre application utilise la caméra. Fermez-la, puis touchez Scanner.',''];
+  if(n!=='NotAllowedError')return['La caméra ne s\'est pas ouverte. Touchez Scanner pour réessayer.',''];
+  if(/system/i.test(e.message))return['Caméra bloquée. Suivez ces étapes.','telephone'];
+  return await droit()==='prompt'?['La question a été fermée. Touchez Scanner, puis « Autoriser ».','question']:['Caméra bloquée. Suivez ces étapes.','bloquee']};
+const filmer=async t=>{clearTimeout(dodo);$('fiche').hidden=true;$('scan').hidden=true;refuse='';carte='';vue=Date.now();
+  guide('');
+  try{if(!stream?.active){if(await droit()==='prompt'){say('Votre téléphone va demander la caméra.');guide('question')}stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}}});$('video').srcObject=stream;ls.set('csu_cam',1);guide('');try{await stream.getVideoTracks()[0].applyConstraints({advanced:[{focusMode:'continuous'}]})}catch{}}
+    $('cam').hidden=false;await $('video').play();say(t||'Placez le QR dans le carré.');scrollTo(0,0);if(!actif){actif=true;boucle()}dodo=setTimeout(()=>{eteindre();attente('Caméra en pause. Appuyez pour reprendre.')},60000)}
+  catch(e){eteindre();const [m,g]=await refus(e);attente(m,true);guide(g)}};
+const boucle=async()=>{if(!actif)return;const v=$('video');if(v.readyState>1&&v.videoWidth)try{const q=await litQR(v);if(q&&actif){const c=codeDe(q);
+    if(c){const encore=c===faite&&Date.now()-vue<1500;if(c===faite)vue=Date.now();if(!encore)return trouve(c)}
+    else if(q!==refuse){refuse=q;beep(false);say("Ce QR n'est pas celui d'une carte SEN-CSU.",true)}}}catch(e){if(e?.code==='lib'){eteindre();return attente(NET,true)}}
+  setTimeout(boucle,det?40:15)};
+
+/* Fiche : utilisable tout de suite, les informations arrivent pendant ce temps */
+const trouve=async c=>{actif=false;faite=c;vue=Date.now();carte=c;beep(true);$('video').pause();$('cam').hidden=true;clearTimeout(dodo);dodo=setTimeout(eteindre,60000);
+  $('nom').textContent=c;$('infos').replaceChildren();$('vides').replaceChildren();$('plus').hidden=true;$('plus').open=false;say('Carte lue. Enregistrez, ou attendez les informations.');$('fiche').hidden=false;scrollTo(0,0);
+  let r;try{r=await srv({f:'lire',code:c})}catch{r={erreur:NET,attendre:true}}
+  if(carte!==c)return;
+  if(r.erreur){if(r.attendre)return say(r.erreur+' Vous pouvez enregistrer : l\'envoi se fera tout seul.',true);beep(false);faite='';$('fiche').hidden=true;return filmer(r.erreur)}
+  const o=Object.fromEntries(r.lignes.map(l=>[l[0],l[2]])),ok=!r.etat||/^acti/i.test(r.etat);
+  $('nom').textContent=[o.prenom,o.nom].filter(Boolean).join(' ')||c;
+  $('infos').replaceChildren(...r.lignes.filter(l=>l[2]&&l[0]!=='nom'&&l[0]!=='prenom').flatMap(l=>[mk('dt',{textContent:l[1]}),mk('dd',{textContent:l[2]})]));
+  const vides=r.lignes.filter(l=>!l[2]);$('plus').hidden=!vides.length;
+  $('vides').replaceChildren(...vides.map(l=>{const i=mk('input',{name:l[0],maxLength:80}),n=LISTES.includes(l[0])&&'l_'+l[0];if(!n)return mk('label',{},l[1],i);i.setAttribute('list',n);return mk('label',{},l[1],i,mk('datalist',{id:n},...ls.get(n,[]).map(v=>mk('option',{value:v}))))}));
+  say(ok?'Vérifiez, puis enregistrez.':'Attention, carte au statut « '+r.etat+' ».',!ok)};
+$('fiche').onsubmit=e=>{e.preventDefault();if(!carte)return;const n=$('nom').textContent,ajouts=Object.fromEntries([...$('vides').querySelectorAll('input')].map(i=>[i.name,i.value.trim()]).filter(x=>x[1]));
+  for(const k of LISTES)if(ajouts[k])ls.set('l_'+k,[ajouts[k],...ls.get('l_'+k,[]).filter(x=>x!==ajouts[k])].slice(0,8));
+  file.push({id:Date.now()+'-'+Math.random(),code:carte,nom:n,ajouts});ls.set('csu_file',file);document.activeElement?.blur?.();filmer('Carte suivante.');envoyer()};
+$('annule').onclick=()=>filmer();
+$('scan').onclick=()=>filmer();
+document.addEventListener('visibilitychange',()=>{if(document.hidden){const v=!$('cam').hidden;eteindre();if(v)attente('Appuyez pour reprendre le scan.')}else envoyer()});
+if(!('BarcodeDetector'in window))lib().catch(()=>{});
+if(CLE){ls.set('csu_cle',CLE);if(!location.hash)history.replaceState(null,'','#'+CLE);
+  if(ls.get('csu_cam'))filmer();else{say('Présentez le QR au verso de la carte.');$('scan').hidden=false;guide('question');$('guide').firstChild.textContent='Touchez Scanner, puis « Autoriser »'}
+  etatFile();envoyer()}else say('Lien incomplet. Demandez le lien complet à votre responsable.',true);
+}
+</script>
+</body>
+</html>
